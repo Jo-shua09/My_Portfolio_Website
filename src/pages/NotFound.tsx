@@ -1,31 +1,15 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
 import SEO from "@/components/SEO";
+import SiteLink from "@/components/SiteLink";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <SEO
-        title="Page Not Found | Joshua Onyeka"
-        description="The page you are looking for does not exist."
-        image="https://joshwebfolio.vercel.app/og-image.jpg"
-        url="https://joshwebfolio.vercel.app/404"
-      />
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-gray-600">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 underline hover:text-blue-700">
-          Return to Home
-        </a>
-      </div>
-    </div>
-  );
-};
+const NotFound = () => (
+  <div className="page-head missing">
+    <SEO title="Page Not Found | Joshua Onyeka" description="The page you are looking for does not exist." url="https://joshwebfolio.vercel.app/404" />
+    <h1 className="stretch-load">Nothing here</h1>
+    <p>That page doesn't exist, or it moved.</p>
+    <SiteLink to="/portfolio" className="button">
+      See my work
+    </SiteLink>
+  </div>
+);
 
 export default NotFound;

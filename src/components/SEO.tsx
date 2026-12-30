@@ -31,17 +31,12 @@ const SEO = ({
     description: description,
     sameAs: ["https://github.com/Jo-shua09", "https://www.linkedin.com/in/joshua-onyeka", X_URL],
     jobTitle: "Software Engineer",
-    worksFor: {
-      "@type": "Organization",
-      name: "Joshua Onyeka Portfolio",
-    },
   };
 
   return (
     <Helmet>
       {/* Standard metadata */}
-      <title>{title} </title>
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>{title.trim()}</title>
       <meta name="robots" content="index, follow" />
       <meta name="language" content="English" />
       <meta name="author" content={name} />

@@ -1,243 +1,113 @@
-import { Link } from "react-router-dom";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { useState } from "react";
+import Frame from "@/components/Frame";
 import SEO from "@/components/SEO";
-import InfiniteMarquee from "@/components/InfiniteMarquee";
-import AnimatedBackground from "@/components/AnimatedBackground";
-import ServiceCard from "@/components/ServiceCard";
-import ProjectCard from "@/components/ProjectCard";
-import { services } from "@/assets/data/Services";
-import { projects } from "@/assets/data/Projects";
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Shot from "@/components/Shot";
+import SiteLink from "@/components/SiteLink";
+import { bySlug, featured } from "@/assets/data/projects";
 
-gsap.registerPlugin(ScrollTrigger);
+const heroTiles = ["verdant", "streamview", "enforma"].map((slug) => bySlug(slug)!);
+
+const wins = [
+  { year: "2026", event: "YPIT Artificial Future Summit", project: "AreaHustle", slug: "areahustle" },
+  { year: "2025", event: "CodeFest", project: "Vitalink", slug: "vitalink" },
+  { year: "2025", event: "Aipreneur" },
+  { year: "2025", event: "Cavista Technologies Hackathon", project: "Vitalink", slug: "vitalink" },
+];
 
 const Home = () => {
-  const projectRefs = useRef<HTMLDivElement[]>([]);
-
-  useEffect(() => {
-    const isDesktop = window.innerWidth >= 768;
-
-    if (isDesktop) {
-      projectRefs.current.slice(0, -1).forEach((project) => {
-        ScrollTrigger.create({
-          trigger: project,
-          start: "top top",
-          end: "+=50%",
-          pin: project,
-          pinSpacing: false,
-        });
-      });
-    }
-
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, []);
+  const [open, setOpen] = useState(0);
 
   return (
-    <div className="min-h-screen bg-background">
+    <>
       <SEO
-        title="Joshua Onyeka | Software Engineer "
+        title="Joshua Onyeka | Software Engineer"
         description="Software engineer open to remote work worldwide. I build web apps with React and Next.js, and mobile apps with Flutter."
-        keywords={["software engineer", "web developer", "react", "next.js", "typescript", "ui/ux", "fullstack", "portfolio", "freelance developer"]}
-        image="https://joshwebfolio.vercel.app/og-image.jpg"
+        keywords={["software engineer", "web developer", "react", "next.js", "typescript", "flutter", "mobile apps", "portfolio"]}
         url="https://joshwebfolio.vercel.app/"
       />
 
-      <Navigation />
-
-      {/* Hero Section */}
-      <section className="relative flex min-h-screen items-center justify-center overflow-hidden grid-pattern md:pt-24">
-        <AnimatedBackground />
-
-        <div className="container relative z-10 mx-auto px-6">
-          <div className="mx-auto md:mt-0 mt-32 max-w-5xl text-center">
-            <h1 className="mb-5 animate-fade-in-up leading-[0.9] text-2xl md:text-3xl text-foreground">
-              I build web
-              <span className="block text-gradient">and mobile apps.</span>
+      <section className="hero">
+        <Frame label="this page" phoneHeight={620} laptopHeight={700} fluid className="hero-frame">
+          <div className="hero-page">
+            <h1>
+              I build <br className="when-narrow" />
+              web <br className="when-wide" />
+              and <br className="when-narrow" />
+              mobile <br className="when-narrow" />
+              apps.
             </h1>
-
-            <p className="mx-auto mb-10 max-w-3xl text-base text-muted-foreground animate-fade-in md:text-xl" style={{ animationDelay: "200ms" }}>
-              React and Next.js on the web, Flutter on mobile. Start with Verdant, a job-application assistant I built.
-            </p>
-
-            <div className="flex flex-col justify-center gap-4 sm:flex-row animate-fade-in" style={{ animationDelay: "400ms" }}>
-              <Button
-                asChild
-                size="lg"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 glow-border group shadow-[0_20px_60px_rgba(255,255,255,0.12)]"
-              >
-                <Link to="/portfolio">
-                  See my work
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-            </div>
-
-            <div className="mt-12 grid gap-4 sm:grid-cols-3">
-              {[
-                { value: "4+", label: "Years building" },
-                { value: "20+", label: "Projects shipped" },
-                { value: "7x", label: "Hackathon winner" },
-              ].map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-border/60 bg-card/50 p-4 backdrop-blur-sm">
-                  <div className="text-2xl font-bold text-foreground md:text-3xl">{stat.value}</div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
-                </div>
+            <div className="hero-tiles">
+              {heroTiles.map((project) => (
+                <SiteLink key={project.slug} to={`/portfolio/${project.slug}`} morph=".shot" className={`tile tone-${project.tone}`}>
+                  <span className="tile-name">{project.name}</span>
+                  <Shot project={project} eager />
+                </SiteLink>
               ))}
             </div>
           </div>
+        </Frame>
+        <div className="hero-foot">
+          <p>React and Next.js on the web, Flutter on mobile. Start with Verdant, a job-application assistant I built.</p>
+          <SiteLink to="/portfolio" className="button">
+            See my work
+          </SiteLink>
         </div>
       </section>
 
-      {/* Technologies Marquee */}
-      <section className="py-16 relative overflow-hidden">
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="text-center mb-10">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
-              Powered By <span className="text-gradient">Modern Tech</span>
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Cutting-edge technologies driving exceptional digital experiences</p>
-          </div>
+      <section className="work" aria-labelledby="work-title">
+        <div className="section-head">
+          <h2 id="work-title" className="stretch-in">
+            Selected work
+          </h2>
+          <SiteLink to="/portfolio">All 16 projects</SiteLink>
         </div>
-        <InfiniteMarquee />
+        <ul className="panels">
+          {featured.map((project, index) => (
+            <li key={project.slug} data-open={open === index || undefined} onPointerEnter={() => setOpen(index)}>
+              <SiteLink to={`/portfolio/${project.slug}`} morph=".shot" onFocus={() => setOpen(index)}>
+                <Shot project={project} />
+                <span className="panel-name">{project.name}</span>
+                <span className="panel-line">{project.line}</span>
+              </SiteLink>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Services Overview */}
-      <section className="py-16 bg-card/50">
-        <div className="container mx-auto px-6">
-          <div className="mb-10 text-center">
-            <span className="mb-3 inline-block text-xs font-medium uppercase tracking-[0.22em] text-primary">Core capabilities</span>
-            <h2 className="mb-3">
-              What I <span className="text-gradient">Do</span>
-            </h2>
-            <p className="mx-auto max-w-2xl text-base text-muted-foreground md:text-xl">
-              Comprehensive solutions powered by cutting-edge technology and industry best practices.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {services.slice(0, 3).map((service, index) => (
-              <ServiceCard key={service.title} {...service} delay={index * 100} />
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <Button asChild variant="outline" size="lg" className="border-primary/30 bg-background/40 hover:border-primary hover:bg-background/80">
-              <Link to="/services">
-                Explore All Services
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
+      <section className="wins" aria-labelledby="wins-title">
+        <h2 id="wins-title" className="stretch-in">
+          Seven hackathon wins
+        </h2>
+        <p>Built against the clock with a team, then demoed to judges. Four of the seven:</p>
+        <ul>
+          {wins.map((win) => (
+            <li key={win.year + win.event}>
+              <span className="win-year">{win.year}</span>
+              <span className="win-event">{win.event}</span>
+              {win.slug && (
+                <SiteLink to={`/portfolio/${win.slug}`} aria-label={`${win.project}, the project that won ${win.event}`}>
+                  {win.project}
+                </SiteLink>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Featured Projects */}
-      <section className="py-12">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold mb-1 md:mb-4">
-              Featured <span className="text-gradient">Projects</span>
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">Showcasing my commitment to excellence and innovation</p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-8">
-            {projects.slice(0, 3).map((project, index) => (
-              <div
-                key={project.id}
-                ref={(el) => {
-                  if (el) projectRefs.current[index] = el;
-                }}
-              >
-                <ProjectCard {...project} live={project.live ?? ""} github={project.github ?? ""} index={index} />
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <Button asChild variant="outline" size="lg" className="border-primary/30 hover:border-primary">
-              <Link to="/portfolio">
-                View All Projects
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Link>
-            </Button>
-          </div>
+      <section className="does" aria-label="What I do">
+        <div>
+          <h2 className="does-web">Web apps</h2>
+          <p>React, Next.js and TypeScript, from landing pages to full products with accounts, data and dashboards.</p>
         </div>
-      </section>
-
-      {/* Why Choose Us */}
-      <section className="py-12 bg-card/50">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-2 md:mb-6">
-                Why <span className="text-gradient">Work</span> With Me
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                I don't just write code—I architect solutions that drive business growth, enhance user experiences, and position you ahead of the
-                competition.
-              </p>
-
-              <div className="space-y-4">
-                {[
-                  "Agile methodology for rapid, iterative development",
-                  "Security-first architecture and best practices",
-                  "Scalable solutions built for long-term growth",
-                  "Transparent communication and project management",
-                  "24/7 support and maintenance",
-                ].map((item, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground">{item}</span>
-                  </div>
-                ))}
-              </div>
-
-              <Button asChild size="lg" className="mt-8 bg-primary text-primary-foreground">
-                <Link to="/about">Learn More About Me</Link>
-              </Button>
-            </div>
-
-            <div className="relative">
-              <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 to-cyan-500/20 animate-float" />
-              <div className="absolute inset-3 md:inset-8 rounded-2xl bg-card border border-primary/20 grid-pattern" />
-            </div>
-          </div>
+        <div>
+          <h2 className="does-mobile">Mobile apps</h2>
+          <p>Flutter and Dart, with Firebase for sign-in, data and sync. One codebase for Android and iOS.</p>
         </div>
+        <SiteLink to="/services" className="button">
+          What I can take on
+        </SiteLink>
       </section>
-
-      {/* CTA Section */}
-      <section className="py-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
-        <AnimatedBackground />
-
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">
-              Ready to Build Something <span className="text-gradient">Extraordinary?</span>
-            </h2>
-            <p className="text-lg md:text-xl text-muted-foreground mb-8">
-              Let's discuss how we can transform your vision into a powerful digital reality.
-            </p>
-            <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-border">
-              <Link to="/contact">
-                Get In Touch
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
+    </>
   );
 };
 

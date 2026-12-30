@@ -1,46 +1,32 @@
-import React from "react";
 import { renderToString } from "react-dom/server";
-import { HelmetProvider } from "react-helmet-async";
+import { HelmetProvider, type HelmetServerState } from "react-helmet-async";
 import { StaticRouter } from "react-router-dom/server";
-import { Routes, Route } from "react-router-dom";
-import Home from "./pages/Home";
-import Services from "./pages/Services";
-import Portfolio from "./pages/Portfolio";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import Blog from "./pages/Blog";
-import NotFound from "./pages/NotFound";
+import AppRoutes from "./AppRoutes";
+import { projects } from "./assets/data/projects";
+
+export const routes = [
+  "/",
+  "/services",
+  "/portfolio",
+  "/about",
+  "/contact",
+  "/blog",
+  ...projects.map((project) => `/portfolio/${project.slug}`),
+];
 
 export const render = (url: string) => {
-  const helmetContext: { helmet?: any } = {};
+  const context: { helmet?: HelmetServerState } = {};
 
   const markup = renderToString(
-    <HelmetProvider context={helmetContext}>
+    <HelmetProvider context={context}>
       <StaticRouter location={url}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/portfolio" element={<Portfolio />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AppRoutes />
       </StaticRouter>
     </HelmetProvider>,
   );
 
-  const helmet = helmetContext.helmet;
+  const { helmet } = context;
+  const head = helmet ? [helmet.title, helmet.meta, helmet.link, helmet.script].map((part) => part.toString()).join("") : "";
 
-  return {
-    markup,
-    head: helmet
-      ? [
-          helmet.title.toString(),
-          helmet.meta.toString(),
-          helmet.link.toString(),
-          helmet.script.toString(),
-        ].join("")
-      : "",
-  };
+  return { markup, head };
 };
