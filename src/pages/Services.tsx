@@ -1,5 +1,6 @@
 import SEO from "@/components/SEO";
 import SiteLink from "@/components/SiteLink";
+import Stretchy from "@/components/Stretchy";
 
 const services = [
   { name: "Web apps", text: "Complete products in React, Next.js and TypeScript, or a front end on top of the back end you already have.", see: ["verdant", "Verdant"] },
@@ -27,13 +28,15 @@ const Services = () => (
     />
 
     <div className="page-head">
-      <h1 className="stretch-load">Services</h1>
+      <h1 className="stretch-load">
+        <Stretchy>Services</Stretchy>
+      </h1>
       <p>What I can take on, for a team that is hiring or a business that needs something built.</p>
     </div>
 
     <ul className="services">
       {services.map((service) => (
-        <li key={service.name}>
+        <li key={service.name} data-reveal>
           <h2>{service.name}</h2>
           <div>
             <p>{service.text}</p>
@@ -43,13 +46,13 @@ const Services = () => (
       ))}
     </ul>
 
-    <section className="steps" aria-labelledby="steps-title">
+    <section className="steps" data-band aria-labelledby="steps-title">
       <h2 id="steps-title" className="stretch-in">
         How it goes
       </h2>
       <ol>
         {steps.map(([name, text]) => (
-          <li key={name}>
+          <li key={name} data-reveal>
             <h3>{name}</h3>
             <p>{text}</p>
           </li>

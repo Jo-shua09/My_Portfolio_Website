@@ -31,6 +31,19 @@
   initial-value: 100;
 }
 
+/* How far the drawing on the About page has gone from laptop to phone. */
+@property --t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* A letter's own share of that width. */
+@property --k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 :root {
   --sand: #f0d28e;
   --pale: #fff7e3;
@@ -110,6 +123,22 @@ h3 {
   font-stretch: calc(var(--s) * 1%);
   line-height: 0.95;
   text-wrap: balance;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.stretchy > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.stretchy i {
+  font-style: normal;
+  font-stretch: calc(var(--s) * var(--k, 1) * 1%);
 }
 
 .tone-pink {
@@ -257,17 +286,6 @@ h3 {
   }
   .menu-button {
     display: block;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .menu[open] nav a {
-    animation: widen-menu 0.6s var(--out) backwards;
-  }
-  @keyframes widen-menu {
-    from {
-      --s: 50;
-      opacity: 0;
-    }
   }
 }
 
@@ -485,7 +503,7 @@ h3 {
   }
   .hero-page h1 {
     --s: calc(58 + 40 * var(--p));
-    font-size: min(calc(94cqw / (0.0485 * var(--s))), 19.5cqh);
+    font-size: min(calc(90cqw / (0.0485 * var(--s))), 19.5cqh);
     line-height: 0.88;
   }
   .tile:nth-child(n + 2) {
@@ -517,36 +535,6 @@ h3 {
     margin-top: 0.5rem;
   }
 }
-@media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
-  .hero-frame .frame {
-    animation: open-up 1.35s cubic-bezier(0.76, 0, 0.18, 1) 0.3s backwards;
-  }
-  .hero-tiles {
-    animation: rise 0.8s var(--out) 1.6s backwards;
-  }
-  .hero-frame .grip::before,
-  .hero-frame .frame-bar span {
-    animation: appear 0.3s 1.65s backwards;
-  }
-}
-@keyframes appear {
-  from {
-    visibility: hidden;
-    opacity: 0;
-  }
-}
-@keyframes rise {
-  from {
-    visibility: hidden;
-    transform: translateY(60%);
-  }
-}
-@keyframes open-up {
-  from {
-    --p: 0;
-  }
-}
-
 /* ---------- Pictures of projects ---------- */
 
 .shot {
@@ -607,78 +595,129 @@ h3 {
 .tools h2 {
   font-size: clamp(2.5rem, 6.2vw, 5.75rem);
 }
+.panels-box {
+  container-type: inline-size;
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}
 .panels {
-  display: flex;
-  gap: clamp(8px, 1vw, 16px);
+  /* One panel is open and five times as wide. They move by transform, never by layout. */
+  --gap-x: clamp(8px, 1cqw, 16px);
+  --shut: calc((100cqw - 4 * var(--gap-x)) / 9);
+  --wide: calc(5 * var(--shut));
+  --tall: clamp(280px, 34vw, 640px);
+  position: relative;
+  height: calc(var(--tall) + 8.5rem);
 }
 .panels li {
   --s: 52;
-  flex: 1 1 0;
-  min-width: 0;
+  --push: 0px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--wide);
+  transform: translateX(calc(var(--i) * (var(--shut) + var(--gap-x)) + var(--push)));
+  clip-path: inset(-6px calc(100% - var(--shut) - 6px) -6px -6px);
   transition:
-    flex-grow 0.7s var(--out),
-    --s 0.7s var(--out);
+    transform 0.8s var(--out),
+    clip-path 0.8s var(--out),
+    --s 0.8s var(--out);
 }
 .panels li[data-open] {
   --s: 112;
-  flex-grow: 5;
+  clip-path: inset(-6px);
+}
+.panels li[data-open] ~ li {
+  --push: calc(var(--wide) - var(--shut));
 }
 .panels a {
   display: block;
-  overflow: clip;
-  overflow-clip-margin: 10px;
   text-decoration: none;
 }
 .panels .shot {
-  height: clamp(340px, 34vw, 560px);
-  border-radius: 12px;
+  height: var(--tall);
+  clip-path: inset(0 calc(100% - var(--shut)) 0 0 round 12px);
+  transition: clip-path 0.8s var(--out);
+}
+.panels li[data-open] .shot {
+  clip-path: inset(0 round 12px);
+}
+.panels .shot > img {
+  transform: translateX(calc(var(--fx) * (var(--shut) - var(--wide)))) scale(1.06);
+  transition: transform 0.9s var(--out);
+}
+.panels li[data-open] .shot > img {
+  transform: none;
 }
 .panel-name {
   display: block;
   margin-top: 1rem;
-  overflow: hidden;
-  font: 800 clamp(1.35rem, 2.45vw, 2.6rem) / 1.15 var(--display);
+  font: 800 clamp(1.3rem, 2.45vw, 3.4rem) / 1.15 var(--display);
   font-stretch: calc(var(--s) * 1%);
   white-space: nowrap;
 }
 .panel-line {
   display: block;
-  width: 34rem;
-  max-width: 46vw;
-  min-height: 3.1em;
+  max-width: 34rem;
   opacity: 0;
-  transition: opacity 0.2s;
-}
-.panels li:not([data-open]) .panel-line {
-  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.2s,
+    transform 0.5s var(--out);
 }
 .panels li[data-open] .panel-line {
   opacity: 1;
+  transform: none;
   transition-delay: 0.25s;
+}
+@media (min-width: 801px) and (min-height: 560px) {
+  .motion .work {
+    height: 290svh;
+    padding-block: 0;
+  }
+  .motion .work-inner {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100svh;
+  }
+  .motion .panels {
+    --tall: clamp(240px, min(34vw, 100svh - 390px), 760px);
+  }
 }
 @media (max-width: 800px) {
   .panels {
     display: grid;
     gap: 2.75rem;
+    height: auto;
   }
   .panels li,
-  .panels li[data-open] {
+  .panels li[data-open],
+  .panels li[data-open] ~ li {
     --s: 88;
+    position: static;
+    width: auto;
+    clip-path: none;
+    transform: none;
   }
-  .panels .shot {
+  .panels li .shot,
+  .panels li[data-open] .shot {
     height: auto;
     aspect-ratio: 4 / 3;
+    clip-path: inset(0 round 12px);
+  }
+  .panels li .shot > img {
+    transform: none;
   }
   .panel-name {
     font-size: 2.25rem;
   }
-  .panels li .panel-line,
-  .panels li:not([data-open]) .panel-line {
-    visibility: visible;
-    width: auto;
+  .panels li .panel-line {
     max-width: none;
-    min-height: 0;
     opacity: 1;
+    transform: none;
   }
 }
 
@@ -763,13 +802,13 @@ h3 {
 }
 @media (max-width: 800px) {
   .does {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .does h2 {
-    font-size: 13.5vw;
+    font-size: 12.4vw;
   }
   .does .does-mobile {
-    font-size: 25vw;
+    font-size: 22.5vw;
   }
 }
 
@@ -795,25 +834,6 @@ h3 {
 }
 .missing .button {
   margin-top: 2rem;
-}
-
-/* Headings open as they arrive. */
-@media (prefers-reduced-motion: no-preference) {
-  .stretch-load {
-    animation: widen 0.9s var(--out) backwards;
-  }
-  @supports (animation-timeline: view()) {
-    .stretch-in {
-      animation: widen linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% cover 38%;
-    }
-  }
-}
-@keyframes widen {
-  from {
-    --s: 50;
-  }
 }
 
 /* ---------- Work ---------- */
@@ -920,7 +940,7 @@ h3 {
     aspect-ratio: 4 / 3;
   }
   .card-name {
-    font-size: 2rem;
+    font-size: min(2rem, 7.6vw);
   }
 }
 
@@ -984,6 +1004,9 @@ h3 {
   object-position: 0 0 !important;
 }
 .poster .button {
+  width: max-content;
+  max-width: 90%;
+  white-space: normal;
   position: absolute;
   bottom: clamp(1rem, 3vw, 2.25rem);
   left: 50%;
@@ -1394,15 +1417,603 @@ dd {
   }
 }
 
-/* ---------- Moving between pages ---------- */
+/* ---------- Tools strip ---------- */
+
+.strip {
+  overflow: clip;
+  margin-top: clamp(3.5rem, 7vw, 7rem);
+  line-height: 1;
+}
+.strip p {
+  width: max-content;
+  padding-inline: var(--gutter);
+  font: 800 clamp(2.75rem, 8.5vw, 9rem) / 1.06 var(--display);
+  white-space: nowrap;
+  transform: translateX(calc((100vw - 100%) * var(--slide)));
+}
+.strip .strip-wide {
+  --slide: calc(var(--y, 0) * 0.9);
+  --s: 128;
+  font-stretch: 128%;
+}
+.strip .strip-narrow {
+  --slide: calc(0.9 - var(--y, 0) * 0.9);
+  color: var(--blue);
+  font-stretch: 54%;
+}
+.strip p.strip-narrow {
+  font-size: clamp(3.75rem, 12vw, 12.5rem);
+}
+html:not(.motion) .strip p {
+  width: auto;
+  font-size: clamp(2rem, 5vw, 5rem);
+  white-space: normal;
+  transform: none;
+}
+
+/* ---------- About: the page that rearranges ---------- */
+
+.blocks {
+  --t: 0;
+  transition: --t 1.1s cubic-bezier(0.7, 0, 0.15, 1);
+  height: clamp(320px, 46vw, 660px);
+  margin: 0 var(--gutter) var(--gap);
+}
+@supports (opacity: round(0.4, 1)) {
+  .blocks {
+    /* Past the middle of the screen it switches to the other layout. */
+    --t: round(clamp(0, var(--y, 0.2), 1), 1);
+  }
+}
+.blocks-window {
+  position: relative;
+  height: 100%;
+  margin-inline: calc((50% - 150px) * var(--t));
+  overflow: hidden;
+  border: var(--line) solid var(--blue);
+  border-radius: calc(16px + 26px * var(--t));
+  background: var(--pale);
+}
+.b {
+  /* Each block goes from its laptop place (x y w h) to its phone place (X Y W H). */
+  position: absolute;
+  left: calc((var(--x) + (var(--X) - var(--x)) * var(--t)) * 1%);
+  top: calc((var(--yy) + (var(--YY) - var(--yy)) * var(--t)) * 1%);
+  width: calc((var(--w) + (var(--W) - var(--w)) * var(--t)) * 1%);
+  height: calc((var(--h) + (var(--H) - var(--h)) * var(--t)) * 1%);
+  border-radius: 12px;
+}
+.b-title {
+  --x: 4;
+  --yy: 7;
+  --w: 46;
+  --h: 15;
+  --X: 7;
+  --YY: 5;
+  --W: 70;
+  --H: 9;
+  background: var(--indigo);
+}
+.b-one {
+  --x: 4;
+  --yy: 30;
+  --w: 44;
+  --h: 63;
+  --X: 7;
+  --YY: 18;
+  --W: 86;
+  --H: 27;
+  background: var(--pink);
+}
+.b-two {
+  --x: 50.5;
+  --yy: 30;
+  --w: 21.5;
+  --h: 63;
+  --X: 7;
+  --YY: 48;
+  --W: 41;
+  --H: 22;
+  background: var(--blue);
+}
+.b-three {
+  --x: 74.5;
+  --yy: 30;
+  --w: 21.5;
+  --h: 29;
+  --X: 52;
+  --YY: 48;
+  --W: 41;
+  --H: 22;
+  background: var(--sand);
+}
+.b-four {
+  --x: 74.5;
+  --yy: 64;
+  --w: 21.5;
+  --h: 29;
+  --X: 7;
+  --YY: 73;
+  --W: 86;
+  --H: 22;
+  background: var(--indigo);
+}
+
+/* ---------- While something is loading ---------- */
+
+.opening {
+  --s: 100;
+  font: 800 clamp(1.5rem, 9cqw, 4rem) / 1 var(--display);
+  font-stretch: calc(var(--s) * 1%);
+}
+.frame-page .opening {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--pink);
+  text-align: center;
+}
+.motion .opening {
+  animation: breathe 0.9s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    --s: 50;
+  }
+  to {
+    --s: 118;
+  }
+}
+
+.loader {
+  display: none;
+}
+
+/* ---------- Motion. Only with <html class="motion">, see index.html and lib/motion.ts ---------- */
+
+.motion {
+  --wait: 0s;
+}
+.motion.opening-up {
+  --wait: 1.05s;
+}
+
+/* The opening screen: the name goes from phone to laptop width, then the screen lifts away in strips. */
+.motion.opening-up .loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+.loader-back,
+.loader-front {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.loader i {
+  flex: 1;
+  margin-right: -1px;
+  background: var(--pink);
+  animation: lift 0.75s cubic-bezier(0.76, 0, 0.18, 1) calc(1.12s + var(--n) * 0.055s) forwards;
+}
+.loader-front i {
+  background: var(--indigo);
+  animation-delay: calc(0.98s + var(--n) * 0.055s);
+}
+.loader i:nth-child(1) {
+  --n: 2;
+}
+.loader i:nth-child(2) {
+  --n: 1;
+}
+.loader i:nth-child(3) {
+  --n: 0;
+}
+.loader i:nth-child(4) {
+  --n: 1;
+}
+.loader i:nth-child(5) {
+  --n: 2;
+}
+.loader p {
+  --s: 50;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: var(--pale);
+  font: 800 clamp(3.5rem, 15vw, 15rem) / 0.9 var(--display);
+  font-stretch: calc(var(--s) * 1%);
+  animation:
+    name-open 0.95s cubic-bezier(0.7, 0, 0.2, 1) forwards,
+    lift 0.6s cubic-bezier(0.76, 0, 0.18, 1) 0.95s forwards;
+}
+.loader span {
+  display: block;
+  width: 100%;
+  height: 0.06em;
+  margin-top: 0.14em;
+  background: var(--pink);
+  transform-origin: 0 0;
+  animation: fill 0.9s cubic-bezier(0.7, 0, 0.2, 1) backwards;
+}
+@keyframes name-open {
+  to {
+    --s: 132;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes lift {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@media (max-width: 600px) {
+  .loader i:nth-child(n + 4) {
+    display: none;
+  }
+  .loader i:nth-child(1),
+  .loader i:nth-child(3) {
+    --n: 1;
+  }
+  .loader i:nth-child(2) {
+    --n: 0;
+  }
+}
+
+/* First screen */
+.motion .stretch-load {
+  animation: widen 1.1s var(--out) var(--wait) backwards;
+}
+@keyframes widen {
+  from {
+    --s: 50;
+  }
+}
+@media (min-width: 900px) {
+  .motion .hero-frame .frame {
+    animation: open-up 1.35s cubic-bezier(0.76, 0, 0.18, 1) calc(var(--wait) + 0.25s) backwards;
+  }
+  .motion .hero-tiles {
+    animation: hold 0.1s calc(var(--wait) + 1.45s) backwards;
+  }
+  .motion .tile {
+    animation: rise 0.9s var(--out) calc(var(--wait) + 1.45s) backwards;
+  }
+  /* These two only exist once the window is wide, about 1s in, so their clock starts later. */
+  .motion .tile:nth-child(2) {
+    animation-delay: 0.52s;
+  }
+  .motion .tile:nth-child(3) {
+    animation-delay: 0.62s;
+  }
+  .motion .frame[style*="--p"] .tile:nth-child(n + 2) {
+    animation-delay: 0s;
+  }
+  .motion .hero-frame .frame-bar span {
+    animation: hold 0.1s calc(var(--wait) + 1.6s) backwards;
+  }
+  /* A tug on the handles, so people know the window moves. */
+  .motion .hero-frame .grip-left::before {
+    animation: tug-left 0.9s var(--out) calc(var(--wait) + 2.6s) 2;
+  }
+  .motion .hero-frame .grip-right::before {
+    animation: tug-right 0.9s var(--out) calc(var(--wait) + 2.6s) 2;
+  }
+}
+@media (max-width: 899px) {
+  .motion .hero-frame h1 i {
+    animation: letter-up 0.7s var(--out) calc(var(--wait) + 0.15s) backwards;
+  }
+  .motion .hero-tiles {
+    animation: rise 0.9s var(--out) calc(var(--wait) + 0.4s) backwards;
+  }
+}
+@keyframes letter-up {
+  from {
+    --k: 0.6;
+    opacity: 0;
+  }
+}
+@keyframes hold {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes open-up {
+  from {
+    --p: 0;
+  }
+}
+@keyframes tug-left {
+  35% {
+    transform: translateX(14px) scaleY(1.25);
+  }
+}
+@keyframes tug-right {
+  35% {
+    transform: translateX(-14px) scaleY(1.25);
+  }
+}
+
+/* Coloured bands open like the window does */
+.motion [data-band] {
+  --shut-by: calc((1 - var(--o, 0)) * max(8vw, 50vw - 260px));
+  clip-path: inset(0 var(--shut-by) round calc((1 - var(--o, 0)) * 44px));
+}
+.motion [data-band] .stretch-in {
+  --s: calc(50 + (var(--to, 104) - 50) * var(--o, 0));
+}
+.motion .footer .stretch-in {
+  --to: 124;
+}
+@media (min-width: 801px) {
+  .motion .does-web {
+    --s: calc(50 + 78 * clamp(0, var(--y, 0) * 2.4, 1));
+  }
+  .motion .does .does-mobile {
+    --s: calc(96 - 46 * clamp(0, var(--y, 0) * 2.4, 1));
+  }
+}
+@media (max-width: 800px) {
+  .motion .footer .stretch-in {
+    --to: 78;
+  }
+}
+
+/* Things that arrive once */
+.motion .card .shot,
+.motion .live .frame,
+.motion .contact form {
+  transition: clip-path 1s var(--out);
+}
+.motion .card:not(.seen) .shot {
+  clip-path: inset(22% 38% round 40px);
+}
+.motion .card.seen .shot {
+  clip-path: inset(0 round 12px);
+}
+.motion .card .shot > img {
+  transition: scale 1.3s var(--out);
+}
+.motion .card:not(.seen) .shot > img {
+  scale: 1.35;
+}
+.motion .card .card-name,
+.motion .card .card-line,
+.motion .card .card-kind {
+  transition:
+    translate 0.8s var(--out) 0.15s,
+    opacity 0.5s 0.15s;
+}
+.motion .card:not(.seen) :is(.card-name, .card-line, .card-kind) {
+  translate: 0 28px;
+  opacity: 0;
+}
+.motion .card:nth-child(2) :is(.shot, .shot > img, .card-name, .card-line, .card-kind) {
+  transition-delay: 0.1s;
+}
+.motion .card:nth-child(3) :is(.shot, .shot > img, .card-name, .card-line, .card-kind) {
+  transition-delay: 0.2s;
+}
+
+/* Lists: the line is drawn, then the words widen into place */
+.motion .wins ul,
+.motion :is(.wins li, .services li, .tools dl div, .posts article) {
+  border-color: transparent;
+}
+.motion :is(.wins li, .services li, .tools dl div, .posts article) {
+  position: relative;
+}
+.motion :is(.wins li, .services li, .tools dl div, .posts article)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--line) * -1);
+  left: 0;
+  width: 100%;
+  height: var(--line);
+  background: var(--indigo);
+  transform-origin: 0 0;
+  transition: transform 1s var(--out);
+}
+.motion :is(.wins li, .services li, .tools dl div, .posts article):not(.seen)::before {
+  transform: scaleX(0);
+}
+.motion .wins li:not(.seen),
+.motion .services li:not(.seen) {
+  --s: 50;
+}
+.motion :is(.wins li, .services li, .tools dl div, .posts article, .steps li) > * {
+  transition:
+    translate 0.9s var(--out),
+    opacity 0.5s;
+}
+.motion :is(.wins li, .services li, .tools dl div, .posts article, .steps li):not(.seen) > * {
+  translate: 0 36px;
+  opacity: 0;
+}
+.motion .steps li:nth-child(2) > * {
+  transition-delay: 0.1s;
+}
+.motion .steps li:nth-child(3) > * {
+  transition-delay: 0.2s;
+}
+.motion .steps li:nth-child(4) > * {
+  transition-delay: 0.3s;
+}
+
+/* A project page */
+.motion .live:not(.seen) .frame {
+  clip-path: inset(0 30% round 40px);
+}
+.motion .live.seen .frame {
+  clip-path: inset(-10px -30px);
+}
+.motion .screens li {
+  transition: translate 1.1s var(--out);
+}
+.motion .screens:not(.seen) li {
+  translate: 0 70vh;
+}
+.motion .screens li:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.motion .screens li:nth-child(3) {
+  transition-delay: 0.16s;
+}
+.motion .screens li:nth-child(4) {
+  transition-delay: 0.24s;
+}
+.motion .screens li:nth-child(n + 5) {
+  transition-delay: 0.32s;
+}
+.next .shot {
+  transition: transform 0.7s var(--out);
+  transform: translateY(14%);
+}
+.next:is(:hover, :focus-visible) .shot {
+  transform: none;
+}
+.motion .contact form:not(.seen) {
+  clip-path: inset(0 0 100% round 16px);
+}
+.motion .contact form.seen {
+  clip-path: inset(0 round 16px);
+}
+
+/* Small things you touch */
+.button {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+.button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--blue);
+  clip-path: inset(0 50%);
+  transition: clip-path 0.4s var(--out);
+}
+.button:hover,
+.poster:hover .button {
+  background: var(--indigo);
+}
+.button:hover::before,
+.poster:hover .button::before {
+  clip-path: inset(0);
+}
+.nav a {
+  position: relative;
+}
+.nav a,
+.nav a:hover,
+.nav a[aria-current] {
+  box-shadow: none;
+}
+.nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform 0.35s var(--out);
+}
+.nav a:hover::after,
+.nav a[aria-current]::after {
+  transform: none;
+}
+.brand span {
+  --s: 85;
+  font-stretch: calc(var(--s) * 1%);
+  transition: --s 0.5s var(--out);
+}
+.brand:hover span {
+  --s: 118;
+}
+.motion .menu[open] {
+  animation: menu-open 0.55s var(--out);
+}
+.motion .menu[open] nav a {
+  animation: widen-menu 0.7s var(--out) calc(0.08s + var(--n, 0) * 0.05s) backwards;
+}
+.menu nav a:nth-child(2) {
+  --n: 1;
+}
+.menu nav a:nth-child(3) {
+  --n: 2;
+}
+.menu nav a:nth-child(4) {
+  --n: 3;
+}
+.menu nav a:nth-child(5) {
+  --n: 4;
+}
+.menu nav a:nth-child(6) {
+  --n: 5;
+}
+@keyframes menu-open {
+  from {
+    clip-path: inset(14px var(--gutter) calc(100% - 58px) calc(100% - 7rem) round 10px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes widen-menu {
+  from {
+    --s: 50;
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+/* ---------- Moving between pages: the next page opens like the window ---------- */
 
 ::view-transition-group(*) {
-  animation-duration: 0.6s;
+  animation-duration: 0.75s;
   animation-timing-function: var(--out);
 }
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: page-out 0.6s var(--out) both;
+}
 ::view-transition-new(root) {
-  animation-duration: 0.25s;
+  animation: page-in 0.75s cubic-bezier(0.7, 0, 0.15, 1) both;
+}
+@keyframes page-out {
+  to {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+}
+@keyframes page-in {
+  from {
+    clip-path: inset(100% max(8vw, 50vw - 195px) 0 round 44px);
+  }
+  45% {
+    clip-path: inset(8vh max(8vw, 50vw - 195px) 0 round 44px);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 ::view-transition-old(shot),
 ::view-transition-new(shot) {
@@ -1417,6 +2028,7 @@ dd {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
   }
 }

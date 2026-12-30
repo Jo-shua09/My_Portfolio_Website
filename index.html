@@ -6,6 +6,27 @@
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Runs before the first paint. Animations and the opening screen need JavaScript and
+      // are skipped for people who prefer less movement. The opening plays once per visit.
+      (function (root) {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        root.classList.add("motion");
+        setTimeout(function () {
+          if (!("ready" in root.dataset)) root.classList.remove("motion");
+        }, 6000);
+        try {
+          if (sessionStorage.getItem("opened")) return;
+          sessionStorage.setItem("opened", "1");
+        } catch (error) {
+          return;
+        }
+        root.classList.add("opening-up");
+        setTimeout(function () {
+          root.classList.remove("opening-up");
+        }, 5000);
+      })(document.documentElement);
+    </script>
     <title>Joshua Onyeka - Software Engineer</title>
     <meta
       name="description"
@@ -53,6 +74,11 @@
   </head>
 
   <body>
+    <div class="loader" aria-hidden="true">
+      <div class="loader-back"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="loader-front"><i></i><i></i><i></i><i></i><i></i></div>
+      <p>Joshua<span></span></p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

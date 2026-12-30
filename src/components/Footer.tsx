@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom";
 import SiteLink from "@/components/SiteLink";
+import Stretchy from "@/components/Stretchy";
 import { pages } from "@/components/Header";
 import { EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, X_URL } from "@/lib/social";
 
@@ -7,10 +8,12 @@ const Footer = () => {
   const { pathname } = useLocation();
 
   return (
-    <footer className="footer">
+    <footer className="footer" data-band>
       {!pathname.startsWith("/contact") && (
         <div className="footer-ask">
-          <h2 className="stretch-in">Need it built?</h2>
+          <h2 className="stretch-in">
+            <Stretchy>Need it built?</Stretchy>
+          </h2>
           <p>I'm open to remote roles and freelance projects, anywhere in the world.</p>
           <a className="footer-mail" href={`mailto:${EMAIL}`}>
             {EMAIL}

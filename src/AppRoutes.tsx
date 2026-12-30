@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import { watchMotion } from "@/lib/motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Home from "@/pages/Home";
@@ -30,6 +31,8 @@ const AppRoutes = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
+
+  useEffect(() => watchMotion(document.getElementById("root")!), [pathname]);
 
   return (
     <>

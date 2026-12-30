@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import SEO from "@/components/SEO";
+import Stretchy from "@/components/Stretchy";
 
 const MEDIUM = "https://medium.com/@jo-shua09";
 
@@ -45,7 +46,9 @@ const Blog = () => {
       />
 
       <div className="page-head">
-        <h1 className="stretch-load">Writing</h1>
+        <h1 className="stretch-load">
+          <Stretchy>Writing</Stretchy>
+        </h1>
         <p>
           I write on Medium. The latest posts show up here, and <a href={MEDIUM}>all of them are there</a>.
         </p>
@@ -57,10 +60,10 @@ const Blog = () => {
             Medium isn't answering right now. You can <a href={MEDIUM}>read the posts there</a>.
           </p>
         )}
-        {!failed && !posts && <p>Getting the latest posts…</p>}
+        {!failed && !posts && <p className="opening">Getting the latest posts</p>}
         {posts?.length === 0 && <p>Nothing here yet.</p>}
         {posts?.map((post) => (
-          <article key={post.link}>
+          <article key={post.link} data-reveal>
             <time dateTime={post.pubDate.slice(0, 10)}>
               {new Date(post.pubDate.replace(" ", "T")).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
             </time>

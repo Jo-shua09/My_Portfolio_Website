@@ -1,5 +1,7 @@
 import SEO from "@/components/SEO";
 import SiteLink from "@/components/SiteLink";
+import Stretchy from "@/components/Stretchy";
+import Blocks from "@/components/Blocks";
 
 const tools = [
   ["On the web", "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Vite, HTML and CSS"],
@@ -19,7 +21,9 @@ const About = () => (
     />
 
     <div className="page-head">
-      <h1 className="stretch-load">I'm Joshua</h1>
+      <h1 className="stretch-load">
+        <Stretchy>I'm Joshua</Stretchy>
+      </h1>
     </div>
 
     <div className="about">
@@ -43,13 +47,15 @@ const About = () => (
       </div>
     </div>
 
-    <section className="tools" aria-labelledby="tools-title">
+    <Blocks />
+
+    <section className="tools" data-band aria-labelledby="tools-title">
       <h2 id="tools-title" className="stretch-in">
         What I use
       </h2>
       <dl>
         {tools.map(([where, list]) => (
-          <div key={where}>
+          <div key={where} data-reveal>
             <dt>{where}</dt>
             <dd>{list}</dd>
           </div>

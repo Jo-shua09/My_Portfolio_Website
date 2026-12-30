@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import SEO from "@/components/SEO";
 import Shot from "@/components/Shot";
 import SiteLink from "@/components/SiteLink";
+import Stretchy from "@/components/Stretchy";
 import { kindLabel, projects, type Project } from "@/assets/data/projects";
 
 const filters: { name: string; keep: (project: Project) => boolean }[] = [
@@ -45,7 +46,9 @@ const Portfolio = () => {
       />
 
       <div className="page-head">
-        <h1 className="stretch-load">Work</h1>
+        <h1 className="stretch-load">
+          <Stretchy>Work</Stretchy>
+        </h1>
         <div className="filters" role="group" aria-label="Show">
           {filters.map((filter, index) => (
             <button key={filter.name} type="button" aria-pressed={active === index} onClick={() => choose(index)}>
@@ -59,7 +62,7 @@ const Portfolio = () => {
         {toRows(shown).map((row, index) => (
           <div key={row[0].slug} className="row" data-wide={index % row.length} role="presentation">
             {row.map((project) => (
-              <div key={project.slug} role="listitem" className="card">
+              <div key={project.slug} role="listitem" className="card" data-reveal>
                 <SiteLink to={`/portfolio/${project.slug}`} morph=".shot">
                   <Shot project={project} eager={index === 0} />
                   <span className="card-name">{project.name}</span>

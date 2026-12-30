@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
 import SEO from "@/components/SEO";
+import Stretchy from "@/components/Stretchy";
 import { EMAIL } from "@/lib/social";
 
 const empty = { name: "", email: "", company: "", message: "" };
@@ -47,7 +48,9 @@ const Contact = () => {
       />
 
       <div className="contact-intro">
-        <h1 className="stretch-load">Say hello</h1>
+        <h1 className="stretch-load">
+          <Stretchy>Say hello</Stretchy>
+        </h1>
         <p>Tell me about the role or the project. I work remotely, with people anywhere in the world.</p>
         <p className="contact-mail">
           <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
@@ -57,7 +60,7 @@ const Contact = () => {
         </p>
       </div>
 
-      <form onSubmit={send}>
+      <form onSubmit={send} data-reveal>
         <div className="field">
           <label htmlFor="name">Your name</label>
           <input id="name" name="name" autoComplete="name" required value={form.name} onChange={change} />

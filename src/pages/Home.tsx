@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Frame from "@/components/Frame";
 import SEO from "@/components/SEO";
 import Shot from "@/components/Shot";
 import SiteLink from "@/components/SiteLink";
+import Stretchy from "@/components/Stretchy";
+import Strip from "@/components/Strip";
+import { motionOn } from "@/lib/motion";
 import { bySlug, featured } from "@/assets/data/projects";
 
 const heroTiles = ["verdant", "streamview", "enforma"].map((slug) => bySlug(slug)!);
@@ -16,6 +19,24 @@ const wins = [
 
 const Home = () => {
   const [open, setOpen] = useState(0);
+  const work = useRef<HTMLElement>(null);
+
+  // On wide screens the work section stays put while scrolling opens one project after another.
+  useEffect(() => {
+    if (!motionOn()) return;
+    let shown = 0;
+    const onScroll = () => {
+      const box = work.current?.getBoundingClientRect();
+      const travel = box ? box.height - window.innerHeight : 0;
+      if (!box || travel < window.innerHeight || window.innerWidth <= 800) return;
+      const next = Math.min(featured.length - 1, Math.max(0, Math.floor((-box.top / travel) * featured.length)));
+      if (next === shown) return;
+      shown = next;
+      setOpen(next);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
@@ -30,11 +51,7 @@ const Home = () => {
         <Frame label="this page" phoneHeight={620} laptopHeight={700} fluid className="hero-frame">
           <div className="hero-page">
             <h1>
-              I build <br className="when-narrow" />
-              web <br className="when-wide" />
-              and <br className="when-narrow" />
-              mobile <br className="when-narrow" />
-              apps.
+              <Stretchy breaks={{ 1: "narrow", 2: "wide", 3: "narrow", 4: "narrow" }}>I build web and mobile apps.</Stretchy>
             </h1>
             <div className="hero-tiles">
               {heroTiles.map((project) => (
@@ -54,34 +71,45 @@ const Home = () => {
         </div>
       </section>
 
-      <section className="work" aria-labelledby="work-title">
-        <div className="section-head">
-          <h2 id="work-title" className="stretch-in">
-            Selected work
-          </h2>
-          <SiteLink to="/portfolio">All 16 projects</SiteLink>
+      <Strip />
+
+      <section className="work" aria-labelledby="work-title" data-band ref={work}>
+        <div className="work-inner">
+          <div className="section-head">
+            <h2 id="work-title" className="stretch-in">
+              Selected work
+            </h2>
+            <SiteLink to="/portfolio">All 16 projects</SiteLink>
+          </div>
+          <div className="panels-box">
+            <ul className="panels">
+              {featured.map((project, index) => (
+                <li
+                  key={project.slug}
+                  data-open={open === index || undefined}
+                  style={{ "--i": index, "--fx": project.focus ? parseFloat(project.focus) / 100 : 0.5 } as CSSProperties}
+                  onPointerEnter={() => setOpen(index)}
+                >
+                  <SiteLink to={`/portfolio/${project.slug}`} morph=".shot" onFocus={() => setOpen(index)}>
+                    <Shot project={project} />
+                    <span className="panel-name">{project.name}</span>
+                    <span className="panel-line">{project.line}</span>
+                  </SiteLink>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <ul className="panels">
-          {featured.map((project, index) => (
-            <li key={project.slug} data-open={open === index || undefined} onPointerEnter={() => setOpen(index)}>
-              <SiteLink to={`/portfolio/${project.slug}`} morph=".shot" onFocus={() => setOpen(index)}>
-                <Shot project={project} />
-                <span className="panel-name">{project.name}</span>
-                <span className="panel-line">{project.line}</span>
-              </SiteLink>
-            </li>
-          ))}
-        </ul>
       </section>
 
-      <section className="wins" aria-labelledby="wins-title">
+      <section className="wins" data-band aria-labelledby="wins-title">
         <h2 id="wins-title" className="stretch-in">
           Seven hackathon wins
         </h2>
         <p>Built against the clock with a team, then demoed to judges. Four of the seven:</p>
         <ul>
           {wins.map((win) => (
-            <li key={win.year + win.event}>
+            <li key={win.year + win.event} data-reveal>
               <span className="win-year">{win.year}</span>
               <span className="win-event">{win.event}</span>
               {win.slug && (
@@ -94,7 +122,7 @@ const Home = () => {
         </ul>
       </section>
 
-      <section className="does" aria-label="What I do">
+      <section className="does" data-scrub aria-label="What I do">
         <div>
           <h2 className="does-web">Web apps</h2>
           <p>React, Next.js and TypeScript, from landing pages to full products with accounts, data and dashboards.</p>
