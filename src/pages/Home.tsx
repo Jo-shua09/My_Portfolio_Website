@@ -58,13 +58,12 @@ const Home = () => {
         <div className="container relative z-10 mx-auto px-6">
           <div className="mx-auto md:mt-0 mt-32 max-w-5xl text-center">
             <h1 className="mb-5 animate-fade-in-up leading-[0.9] text-2xl md:text-3xl text-foreground">
-              Elevating Ideas.
-              <span className="block text-gradient">Building Tomorrow.</span>
+              I build web and mobile apps
+              <span className="block text-gradient">in Lagos.</span>
             </h1>
 
             <p className="mx-auto mb-10 max-w-3xl text-base text-muted-foreground animate-fade-in md:text-xl" style={{ animationDelay: "200ms" }}>
-              I design and build high-converting digital products that blend product strategy, clean engineering, and premium UX for brands that want
-              to scale with confidence.
+              React and Next.js on the web, Flutter on mobile. Start with Verdant, a job-application assistant I built.
             </p>
 
             <div className="flex flex-col justify-center gap-4 sm:flex-row animate-fade-in" style={{ animationDelay: "400ms" }}>
@@ -73,8 +72,8 @@ const Home = () => {
                 size="lg"
                 className="bg-primary text-primary-foreground hover:bg-primary/90 glow-border group shadow-[0_20px_60px_rgba(255,255,255,0.12)]"
               >
-                <Link to="/contact">
-                  Start Your Project
+                <Link to="/portfolio">
+                  See my work
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
@@ -87,7 +86,7 @@ const Home = () => {
               {[
                 { value: "4+", label: "Years building" },
                 { value: "20+", label: "Projects shipped" },
-                { value: "100%", label: "Focus on quality" },
+                { value: "7x", label: "Hackathon winner" },
               ].map((stat) => (
                 <div key={stat.label} className="rounded-2xl border border-border/60 bg-card/50 p-4 backdrop-blur-sm">
                   <div className="text-2xl font-bold text-foreground md:text-3xl">{stat.value}</div>

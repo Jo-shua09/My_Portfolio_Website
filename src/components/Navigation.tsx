@@ -5,6 +5,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { useState, useEffect } from "react";
 import logoLight from "@/assets/images/logo.png";
 import logoDark from "@/assets/images/logo-bg.png";
+import { X_URL } from "@/lib/social";
 
 const Navigation = () => {
   const location = useLocation();
@@ -71,7 +72,7 @@ const Navigation = () => {
         </a>
         <a
           target="_blank"
-          href="https://x.com/jo_shua_9"
+          href={X_URL}
           rel="noreferrer"
           className="cursor-pointer hover:scale-110 p-2 border-2 w-fit h-fit bg-background/30 backdrop-blur transition-all duration-300 mx-auto rounded-full"
         >

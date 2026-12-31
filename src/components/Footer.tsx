@@ -4,6 +4,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { useState, useEffect } from "react";
 import logoLight from "@/assets/images/logo.png";
 import logoDark from "@/assets/images/logo-bg.png";
+import { X_URL } from "@/lib/social";
 
 const Footer = () => {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
@@ -86,7 +87,7 @@ const Footer = () => {
                 </a>
                 <a
                   target="_blank"
-                  href="https://x.com/jo_shua_9"
+                  href={X_URL}
                   rel="noreferrer"
                   className="text-muted-foreground hover:text-primary transition-colors"
                 >
