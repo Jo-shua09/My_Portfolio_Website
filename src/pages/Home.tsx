@@ -43,7 +43,7 @@ const Home = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title="Joshua Onyeka | Software Engineer "
-        description="Software engineer in Lagos. I build web apps with React and Next.js, and mobile apps with Flutter."
+        description="Software engineer open to remote work worldwide. I build web apps with React and Next.js, and mobile apps with Flutter."
         keywords={["software engineer", "web developer", "react", "next.js", "typescript", "ui/ux", "fullstack", "portfolio", "freelance developer"]}
         image="https://joshwebfolio.vercel.app/og-image.jpg"
         url="https://joshwebfolio.vercel.app/"
@@ -58,8 +58,8 @@ const Home = () => {
         <div className="container relative z-10 mx-auto px-6">
           <div className="mx-auto md:mt-0 mt-32 max-w-5xl text-center">
             <h1 className="mb-5 animate-fade-in-up leading-[0.9] text-2xl md:text-3xl text-foreground">
-              I build web and mobile apps
-              <span className="block text-gradient">in Lagos.</span>
+              I build web
+              <span className="block text-gradient">and mobile apps.</span>
             </h1>
 
             <p className="mx-auto mb-10 max-w-3xl text-base text-muted-foreground animate-fade-in md:text-xl" style={{ animationDelay: "200ms" }}>
