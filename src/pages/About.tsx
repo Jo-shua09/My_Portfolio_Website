@@ -41,7 +41,7 @@ const About = () => {
           "experience",
           "portfolio",
         ]}
-        image="https://joshwebfolio.vercel.app/og-image-about.jpg"
+        image="https://joshwebfolio.vercel.app/og-image.jpg"
         url="https://joshwebfolio.vercel.app/about"
       />
 

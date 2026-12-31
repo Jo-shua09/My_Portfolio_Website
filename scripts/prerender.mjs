@@ -1,33 +1,31 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createServer } from "vite";
+import { pathToFileURL } from "node:url";
 
 const routes = ["/", "/services", "/portfolio", "/about", "/contact", "/blog"];
 const distDir = path.resolve("dist");
-const template = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+const ssrDir = path.resolve("dist-ssr");
 
-const vite = await createServer({
-  server: { middlewareMode: true },
-  appType: "custom",
-});
+// Drop the tags in index.html that each page's SEO component sets for itself.
+const template = fs
+  .readFileSync(path.join(distDir, "index.html"), "utf8")
+  .replace(/<title>[\s\S]*?<\/title>/i, "")
+  .replace(/<meta\s+(?:name|property)="(?:description|keywords|author|robots|language|og:[^"]*|twitter:[^"]*)"[^>]*>/gi, "")
+  .replace(/<link\s+rel="canonical"[^>]*>/gi, "");
 
-try {
-  const { render } = await vite.ssrLoadModule("/src/entry-prerender.tsx");
+const { render } = await import(pathToFileURL(path.join(ssrDir, "entry-prerender.js")).href);
 
-  for (const route of routes) {
-    const { markup, head } = render(route);
-    const indexPath = path.join(distDir, route === "/" ? "index.html" : route.slice(1), "index.html");
-    fs.mkdirSync(path.dirname(indexPath), { recursive: true });
+for (const route of routes) {
+  const { markup, head } = render(route);
+  const outDir = path.join(distDir, route);
+  fs.mkdirSync(outDir, { recursive: true });
 
-    let html = template;
-    html = html.replace(/<title>[\s\S]*?<\/title>/i, "");
-    html = html.replace("</head>", `${head}\n  </head>`);
-    html = html.replace(/<div id="root"><\/div>/, `<div id="root">${markup}</div>`);
+  const html = template
+    .replace("</head>", () => `${head}\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`);
 
-    fs.writeFileSync(indexPath, html);
-  }
-
-  console.log(`Prerendered ${routes.length} routes into dist/`);
-} finally {
-  await vite.close();
+  fs.writeFileSync(path.join(outDir, "index.html"), html);
 }
+
+fs.rmSync(ssrDir, { recursive: true, force: true });
+console.log(`Prerendered ${routes.length} routes into dist/`);

@@ -30,7 +30,7 @@ const Services = () => {
           "software services",
           "freelance developer",
         ]}
-        image="https://joshwebfolio.vercel.app/og-image-services.jpg"
+        image="https://joshwebfolio.vercel.app/og-image.jpg"
         url="https://joshwebfolio.vercel.app/services"
       />
 

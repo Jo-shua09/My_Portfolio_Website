@@ -49,7 +49,7 @@ const Portfolio = () => {
           "fullstack projects",
           "case studies",
         ]}
-        image="https://joshwebfolio.vercel.app/og-image-portfolio.jpg"
+        image="https://joshwebfolio.vercel.app/og-image.jpg"
         url="https://joshwebfolio.vercel.app/portfolio"
       />
 

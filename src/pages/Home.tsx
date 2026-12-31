@@ -43,9 +43,9 @@ const Home = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title="Joshua Onyeka | Software Engineer "
-        description="Building exceptional web applications, mobile apps, and digital experiences. React, Next.js, TypeScript, UI/UX specialist delivering scalable solutions."
+        description="Software engineer in Lagos. I build web apps with React and Next.js, and mobile apps with Flutter."
         keywords={["software engineer", "web developer", "react", "next.js", "typescript", "ui/ux", "fullstack", "portfolio", "freelance developer"]}
-        image="https://joshwebfolio.vercel.app/og-image-home.jpg"
+        image="https://joshwebfolio.vercel.app/og-image.jpg"
         url="https://joshwebfolio.vercel.app/"
       />
 
@@ -76,9 +76,6 @@ const Home = () => {
                   See my work
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="border-border bg-background/40 hover:border-primary hover:bg-background/80">
-                <Link to="/portfolio">View My Work</Link>
               </Button>
             </div>
 

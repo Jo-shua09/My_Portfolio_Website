@@ -15,7 +15,7 @@ const SEO = ({
   title,
   description,
   keywords = [],
-  image = "/og-image.jpg",
+  image = "https://joshwebfolio.vercel.app/og-image.jpg",
   name = "Joshua Onyeka",
   type = "website",
   url = "https://joshwebfolio.vercel.app",
